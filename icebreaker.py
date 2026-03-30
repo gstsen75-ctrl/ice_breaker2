@@ -13,7 +13,7 @@ from output_parsers import summary_parser, Summary
 
 def ice_break_with (name : str) -> Tuple[Summary, str]:
     linkedin_username = linkedin_lookup_agent(name = name)
-    linkedin_data = scrape_linkedin_profile(linkedin_username)
+    linkedin_data = scrape_linkedin_profile(linkedin_username, mock=True)
     twitter_username = twitter_lookup_agent(name = name)
     tweets =  scrape_twitter_acc(username = twitter_username, mock=True)
     summary_template = """

@@ -59,7 +59,7 @@ flowchart TD
 | Web search | Tavily Search API |
 | LinkedIn data | Scrapin.io API |
 | Output parsing | Pydantic + LangChain `PydanticOutputParser` |
-| Frontend | HTML + vanilla JS + MVP.css |
+| Frontend | Flask + custom HTML/CSS/JS |
 
 ---
 

@@ -1,87 +1,290 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <title>Ice Breaker</title>
-        <link rel="stylesheet" href="https://unpkg.com/mvp.css">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chgibb/css-spinners@2.2.1/css/spinner/three-quarters.min.css">
-    </head>
-    <body>
-        <header>
-            <form id="name-form" style="margin: 0 auto">
-                <h1>Ice Breaker</h1>
-                <input type="text" name="name" placeholder="Enter name">
-                <button id="magic-button" type="submit" class="center">Do Your Magic</button>
-            </form>
-        </header>
-        <div id="spinner" style="text-align: center; display: none">
-            <span class="three-quarters-loader" style="width: 100px; height: 100px; border-radius: 50%; border-width: 12px;"></span>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ice Breaker — AI Profile Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0c12;
+      --surface: #11141e;
+      --card: #181c2a;
+      --border: rgba(255,255,255,0.07);
+      --border-focus: rgba(99,102,241,0.5);
+      --accent: #6366f1;
+      --accent-2: #818cf8;
+      --accent-glow: rgba(99,102,241,0.15);
+      --text: #eef0f8;
+      --text-2: #8b95b0;
+      --text-3: #40495c;
+      --success: #10b981;
+      --radius: 14px;
+      --radius-lg: 22px;
+      --shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 40%, rgba(99,102,241,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 10%, rgba(139,92,246,0.05) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 72px 24px 48px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 14px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 20px;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--text) 30%, var(--accent-2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+    .hero p { color: var(--text-2); font-size: 1.05rem; }
+
+    /* ── SEARCH CARD ── */
+    .container { max-width: 720px; margin: 0 auto; padding: 0 24px 80px; position: relative; z-index: 1; }
+    .search-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+    }
+    .input-row { display: flex; gap: 12px; }
+    .input-row input {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 1rem; font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-row input::placeholder { color: var(--text-3); }
+    .input-row input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .btn {
+      background: var(--accent); color: #fff;
+      border: none; border-radius: var(--radius);
+      padding: 14px 26px;
+      font-size: 0.95rem; font-weight: 600; font-family: inherit;
+      cursor: pointer; white-space: nowrap;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    }
+    .btn:hover { background: #5254cc; box-shadow: 0 0 24px var(--accent-glow); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ── LOADER ── */
+    #loader { display: none; text-align: center; padding: 56px 0; }
+    .loader-ring {
+      width: 52px; height: 52px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 18px;
+    }
+    #loader p { color: var(--text-2); font-size: 0.95rem; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── PROFILE CARD ── */
+    #result { display: none; animation: fadeUp 0.5s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .profile-header {
+      background: linear-gradient(135deg, #1a1d2e 0%, #1e1730 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 40px 36px 32px;
+      display: flex; align-items: center; gap: 28px;
+    }
+    .avatar-wrap {
+      flex-shrink: 0;
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      border: 3px solid rgba(99,102,241,0.4);
+      overflow: hidden;
+      box-shadow: 0 0 30px var(--accent-glow);
+    }
+    .avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-meta h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 4px; }
+    .profile-meta span {
+      font-size: 0.82rem; color: var(--accent-2);
+      background: var(--accent-glow);
+      border: 1px solid rgba(99,102,241,0.25);
+      border-radius: 6px; padding: 2px 10px;
+      font-weight: 500;
+    }
+    .profile-body { padding: 32px 36px; }
+    .section-label {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--text-3); margin-bottom: 10px;
+    }
+    .summary-text {
+      color: var(--text-2); line-height: 1.75;
+      font-size: 0.97rem; margin-bottom: 32px;
+    }
+    .facts-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .facts-list li {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 0.95rem; color: var(--text-2);
+      line-height: 1.6;
+    }
+    .facts-list li::before {
+      content: '✦';
+      color: var(--accent-2);
+      font-size: 0.75rem;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+
+    /* ── ERROR ── */
+    .error-box {
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.25);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      color: #f87171;
+      font-size: 0.9rem;
+      margin-top: 16px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">⚡ Powered by LangChain + Llama3</div>
+  <h1>Ice Breaker</h1>
+  <p>Enter anyone's name — get an AI-generated profile summary in seconds</p>
+</div>
+
+<div class="container">
+  <div class="search-card">
+    <form id="name-form">
+      <div class="input-row">
+        <input type="text" name="name" placeholder="e.g. Elon Musk, Sam Altman…" autocomplete="off" />
+        <button class="btn" id="submit-btn" type="submit">Generate Profile</button>
+      </div>
+    </form>
+    <div class="error-box" id="error-box"></div>
+  </div>
+
+  <div id="loader">
+    <div class="loader-ring"></div>
+    <p>Researching LinkedIn &amp; Twitter, generating summary…</p>
+  </div>
+
+  <div id="result">
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="avatar-wrap">
+          <img id="profile-pic" src="" alt="Profile photo" />
         </div>
-        <main id="result" style="display: none">
-            <div style="text-align: center">
-                <img id="profile-pic" src="" alt="Profile Picture" style="width: 300px; max-width: 100%; height: auto; border-radius: 50%; margin-bottom: 20px;">
-            </div>
-            <div>
-                <h2>Summary</h2>
-                <p id="summary"></p>
-            </div>
-            <div>
-                <h2>Interesting Facts</h2>
-                <div id="facts"></div>
-            </div>
-            <div>
-                <h2>Ice Breakers</h2>
-                <div id="ice-breakers"></div>
-            </div>
-            <div>
-                <h2>Topics of Interest</h2>
-                <div id="topics-of-interest"></div>
-            </div>
-        </main>
+        <div class="profile-meta">
+          <h2 id="profile-name">Profile</h2>
+          <span>AI Generated</span>
+        </div>
+      </div>
+      <div class="profile-body">
+        <div class="section-label">Summary</div>
+        <p class="summary-text" id="summary"></p>
+        <div class="section-label">Interesting Facts</div>
+        <ul class="facts-list" id="facts"></ul>
+      </div>
+    </div>
+  </div>
+</div>
 
-        <script>
-            const form = document.getElementById("name-form");
-            const spinner = document.getElementById("spinner");
-            const result = document.getElementById("result");
+<script>
+  const form   = document.getElementById('name-form');
+  const loader = document.getElementById('loader');
+  const result = document.getElementById('result');
+  const errBox = document.getElementById('error-box');
+  const btn    = document.getElementById('submit-btn');
 
-            form.addEventListener("submit", (ev) => {
-                ev.preventDefault();
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = form.name.value.trim();
+    if (!name) return;
 
-                result.style.display = "none";
-                spinner.style.display = "";
+    result.style.display = 'none';
+    errBox.style.display = 'none';
+    loader.style.display = 'block';
+    btn.disabled = true;
 
-                const formData = new FormData(form);
+    try {
+      const res = await fetch('/process', { method: 'POST', body: new FormData(form) });
+      if (!res.ok) throw new Error('Request failed');
+      const data = await res.json();
 
-                fetch("/process", {method: "POST", body: formData})
-                    .then(response => {
-                        if (response.ok) return response.json();
-                        throw new Error("POST request failed");
-                    })
-                    .then(data => {
-                        document.getElementById("profile-pic").src = data.picture_url;
-                        document.getElementById("summary").textContent = data.summary_and_facts.summary;
-                        createHtmlList(document.getElementById("facts"), data.summary_and_facts.facts);
-<!--                        createHtmlList(document.getElementById("ice-breakers"), data.ice_breakers.ice_breakers);-->
-<!--                        createHtmlList(document.getElementById("topics-of-interest"), data.interests.topics_of_interest);-->
+      document.getElementById('profile-pic').src  = data.picture_url || '';
+      document.getElementById('profile-name').textContent = name;
+      document.getElementById('summary').textContent = data.summary_and_facts.summary;
 
-                        spinner.style.display = "none";
-                        result.style.display = "";
-                    })
-            });
+      const factsList = document.getElementById('facts');
+      factsList.innerHTML = '';
+      data.summary_and_facts.facts.forEach(f => {
+        const li = document.createElement('li');
+        li.textContent = f;
+        factsList.appendChild(li);
+      });
 
-            function createHtmlList(element, items)
-            {
-                const ul = document.createElement("ul");
-
-                items.forEach(item => {
-                    const li = document.createElement("li");
-                    li.textContent = item;
-                    ul.appendChild(li);
-                })
-
-                element.innerHTML = "";
-                element.appendChild(ul);
-            }
-        </script>
-    </body>
+      loader.style.display = 'none';
+      result.style.display = 'block';
+    } catch (err) {
+      loader.style.display = 'none';
+      errBox.textContent = 'Something went wrong. Please try again.';
+      errBox.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
 </html>
